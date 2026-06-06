@@ -1,36 +1,78 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Private Mail Service
 
-## Getting Started
+A simple Next.js API service for sending emails using Gmail SMTP and a Google App Password.
 
-First, run the development server:
+I built this because my app is hosted on DigitalOcean, which blocks SMTP ports. This service runs separately (e.g. on Vercel) and acts as a mail relay — my main app calls this API to send emails without needing direct SMTP access.
+
+## Setup
+
+1. Install dependencies:
+
+```bash
+npm install
+```
+
+2. Copy `.env.example` to `.env` and fill in your credentials:
+
+```bash
+cp .env.example .env
+```
+
+3. Run the dev server:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## API
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### POST /api/send-mail
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Send an email.
 
-## Learn More
+**Request body:**
 
-To learn more about Next.js, take a look at the following resources:
+| Field     | Type   | Required | Description             |
+| --------- | ------ | -------- | ----------------------- |
+| `to`      | string | Yes      | Recipient email address |
+| `subject` | string | Yes      | Email subject line      |
+| `text`    | string | *        | Plain text body         |
+| `html`    | string | *        | HTML body               |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+\* At least one of `text` or `html` is required.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+**Example:**
 
-## Deploy on Vercel
+```bash
+curl -X POST http://localhost:3000/api/send-mail \
+  -H "Content-Type: application/json" \
+  -d '{
+    "to": "recipient@example.com",
+    "subject": "Hello",
+    "text": "This is a test email."
+  }'
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+**Success response:**
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```json
+{ "messageId": "<unique-id@gmail.com>" }
+```
+
+**Error response:**
+
+```json
+{ "error": "Failed to send email", "details": "..." }
+```
+
+## Environment Variables
+
+| Variable             | Description                          |
+| -------------------- | ------------------------------------ |
+| `SMTP_HOST`          | SMTP server host (e.g. smtp.gmail.com) |
+| `SMTP_PORT`          | SMTP port (e.g. 587)                |
+| `SMTP_USER`          | Your Gmail address                   |
+| `GOOGLE_APP_PASSWORD`| Google App Password for your account |
+
+To generate a Google App Password, go to [Google Account > App Passwords](https://myaccount.google.com/apppasswords).
+# private-mail-service
