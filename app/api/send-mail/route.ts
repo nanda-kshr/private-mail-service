@@ -1,6 +1,13 @@
 import nodemailer from "nodemailer";
 
 export async function POST(request: Request) {
+  const authHeader = request.headers.get("Authorization");
+  const apiKey = authHeader ? Buffer.from(authHeader, "base64").toString() : "";
+
+  if (apiKey !== process.env.API_KEY) {
+    return Response.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
   const { to, subject, text, html } = await request.json();
 
   if (!to || !subject || (!text && !html)) {

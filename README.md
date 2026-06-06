@@ -41,17 +41,37 @@ Send an email.
 
 \* At least one of `text` or `html` is required.
 
-**Example:**
+**Authentication:**
+
+Send your `API_KEY` base64-encoded in the `Authorization` header.
+
+**Example (plain text):**
 
 ```bash
 curl -X POST http://localhost:3000/api/send-mail \
   -H "Content-Type: application/json" \
+  -H "Authorization: $(echo -n 'your-api-key' | base64)" \
   -d '{
     "to": "recipient@example.com",
     "subject": "Hello",
     "text": "This is a test email."
   }'
 ```
+
+**Example (HTML):**
+
+```bash
+curl -X POST http://localhost:3000/api/send-mail \
+  -H "Content-Type: application/json" \
+  -H "Authorization: $(echo -n 'your-api-key' | base64)" \
+  -d '{
+    "to": "recipient@example.com",
+    "subject": "Welcome!",
+    "html": "<h1>Hello</h1><p>This is an <strong>HTML</strong> email.</p>"
+  }'
+```
+
+
 
 **Success response:**
 
@@ -73,6 +93,7 @@ curl -X POST http://localhost:3000/api/send-mail \
 | `SMTP_PORT`          | SMTP port (e.g. 587)                |
 | `SMTP_USER`          | Your Gmail address                   |
 | `GOOGLE_APP_PASSWORD`| Google App Password for your account |
+| `API_KEY`            | Secret key for API authentication    |
 
 To generate a Google App Password, go to [Google Account > App Passwords](https://myaccount.google.com/apppasswords).
 # private-mail-service
